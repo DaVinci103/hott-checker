@@ -39,13 +39,13 @@ id_T := x : T => x
 ```
 Declares and defines the symbol `id_T` to be a function from type `T` to type `T` mapping each element to itself.
 
-If `<function>` is a term expression of type `(<variable> : <type1>) -> <type2>` and `<argument>` is a term expression of type `<type1>` then `<function> <argument>` is a term expression of type `<type2>[<variable>:=<argument>]` called the function application of `<function>` to `<argument>`. Here, `<type2>[<variable>:=<argument>]` denotes `<type2>` with every free instance of `<variable>` replaced with `<argument>`. Function application is right-associative, meaning that `<function> <argument1> <argument2>` is equivalent to `(<function> <argument1>) <argument2>`.
+If `<function>` is a term expression of type `(<variable> : <type1>) -> <type2>` and `<argument>` is a term expression of type `<type1>` then `<function> <argument>` is a term expression of type `<type2>[<variable>:=<argument>]` called the function application of `<function>` to `<argument>`. Here, `<type2>[<variable>:=<argument>]` denotes `<type2>` with every free instance of `<variable>` replaced with `<argument>`. Function application is left-associative, meaning that `<function> <argument1> <argument2>` is equivalent to `(<function> <argument1>) <argument2>`.
 
 If a term symbol has been declared to have a function type, then instead of writing
 ```
 <function> := <variable> : <type> => <expression>
 ```
-we may write `<variable>` on the left of `:=` mimicking the notation for argument application:
+we may write `<variable>` on the left of `:=` mimicking the notation for function application:
 ```
 <function> <variable> := <expression>
 ```
