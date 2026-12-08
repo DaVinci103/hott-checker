@@ -7,9 +7,9 @@ Each top-level statement is either a type definition, term declaration or term d
 
 A term declaration has the form
 ```
-<variable> :: <type>
+<var> :: <type>
 ```
-where `<variable>` is a term symbol and `<type>` is a type expression. This declares `<variable>` as a variable of type `<type>`. For example:
+where `<var>` is a term symbol and `<type>` is a type expression. This declares `<var>` as a variable of type `<type>`. For example:
 ```
 x :: T
 ```
@@ -17,52 +17,121 @@ Declares `x` to be of type `T`.
 
 A term definition has the form
 ```
-<variable> := <expression>
+<var> := <expr>
 ```
-where `<variable>` is a term symbol and `<expression>` is a term expression. A variable must be declared before it can be defined and the type of `<expression>` must match the declared type for `<variable>`. For example:
+where `<var>` is a term symbol and `<expr>` is a term expression. A variable must be declared before it can be defined and the type of `<expr>` must match the declared type for `<var>`. For example:
 ```
 x := y
 ```
 Defines `x` to be `y`.
 
+# Types
+If `<expr1>` and `<expr2>` are expressions and `<symb>` is any symbol then `<expr1>[<var>:=<expr2>]` denotes the expression `<expr1>` with every free instance of `<symb>` replaced with `<expr2>`.
+
 ## Function Types
 There are two kinds of function types: dependent and non-dependent. The non-dependent function type is a special case of the dependent function type.
 
-An expression for a dependent function type has the form `(<variable> : <type1>) -> <type2>`. Here, `<variable>` is a term symbol, `<type1>` is a valid type expression in the outer context and `<type2>` is a valid type expression in the the outer context augmented by the declaration `<variable> : <type1>`. If `<variable>` does not occur as a free variable in the expression `<type2>` then we call `(<variable> : <type1>) -> <type2>` a non-dependent function type. In this case we may write `<type1> -> <type2>`. The parenthesis in `(<variable : type1>) -> <type2>` are needed as `->` binds stronger than `:`. The operator `->` is right-associative, meaning that `<type1> -> <type2> -> <type3>` is equivalent to `<type1> -> (<type2> -> <type3>)`
+### Construction
+An expression for a dependent function type has the form `(<var> : <type1>) -> <type2>` where:
+- `<var>` is a term symbol
+- `<type1>` is a valid type expression in the outer context
+- `<type2>` is a valid type expression in the outer context augmented by `<var> : <type1>`
+If `<var>` does not occur freely in the expression `<type2>` then we call `(<var> : <type1>) -> <type2>` a non-dependent function type. In this case, we may write `<type1> -> <type2>`.
 
-An expression for a dependent function has the form `<variable> : <type1> => <expression>`. Here, `<variable>` is a term symbol, `<type1>` is a valid type expression in the outer context and `<expression>` is a valid term expression in the outer context augmented by the declaration `<variable> : <type1>`. The type of `<variable> : <type1> => <expression>` is `(<variable> : <type1>) -> <type2>` where `<type2>` is the type of `<expression>`. If the term symbol `<variable>` does not occur as a free variable in `<expression>` it may be replaced with `_` in `<variable> : <type1> => <expression>`.
+The parenthesis in `(<var> : <type1>) -> <type2>` are needed as `->` binds stronger than `:`. The operator `->` is right-associative, meaning that `<type1> -> <type2> -> <type3>` is equivalent to `<type1> -> (<type2> -> <type3>)`.
 
-For example:
-```
-id_T :: T -> T
-id_T := x : T => x
-```
-Declares and defines the symbol `id_T` to be a function from type `T` to type `T` mapping each element to itself.
+### Introduction
+An expression for a dependent function of type `(<var1> : <type1>) -> <type2>` has the form `<var2> : <type1> => <expr>` where:
+- `<var2>` is a term symbol
+- `<expr>` is a valid term expression of type `<type2>[<var1>:=<var2>]` in the outer context augmented by `<var2> : <type1>`
+`<var2> => <expr>` is equivalent to `<var2> : <type1> => <expr>`.
 
-If `<function>` is a term expression of type `(<variable> : <type1>) -> <type2>` and `<argument>` is a term expression of type `<type1>` then `<function> <argument>` is a term expression of type `<type2>[<variable>:=<argument>]` called the function application of `<function>` to `<argument>`. Here, `<type2>[<variable>:=<argument>]` denotes `<type2>` with every free instance of `<variable>` replaced with `<argument>`. Function application is left-associative, meaning that `<function> <argument1> <argument2>` is equivalent to `(<function> <argument1>) <argument2>`.
+The operator `=>` is right-associative, meaning that `<var1> : <type1> => <var2> : <type2> => <expr>` is equivalent to `<var1> : <type1> => (<var2> : <type2> => <expr>)`.
 
-If a term symbol has been declared to have a function type, then instead of writing
-```
-<function> := <variable> : <type> => <expression>
-```
-we may write `<variable>` on the left of `:=` mimicking the notation for function application:
-```
-<function> <variable> := <expression>
-```
-This may be done with multiple variables as well.
+### Elimination
+An expression for function application has the form `<fun> <arg>` where:
+- `<fun>` is a term expression of type `(<var> : <type1>) -> <type2>`
+- `<arg>` is a term expression of type `<type1>`
+The type of `<fun> <arg>` is `<type2>[<var>:=<arg>]`.
 
-For example,
+Function application is left-associative, meaning that `<fun> <arg1> <arg2>` is equivalent to `(<fun> <arg1>) <arg2>`.
+
+### Reduction
+An expression of the form `(<var> : <type1> => <expr>) <arg>` reduces to `<expr>[<var>:=<arg>]`.
+
+### Miscellaneous
+If a term symbol `<fun>` has been declared to have a function type `(<var> : <type1>) -> <type2>`, then instead of writing
 ```
+<fun> := <var> : <type1> => <expr>
+```
+in its definition, we may write
+```
+<fun> <var> := <expr>
+```
+mimicking the notation for function application. This may be repeated with multiple parameters.
+
+### Example
+```
+type S, T, U
+
+Idiot :: T -> T
+Idiot := x : T => x
+
 Kestrel :: T -> U -> T
-Kestrel x y := x
+Kestrel := x => y => x
 
-Kite :: T -> U -> U
-Kite x y := y
-
-Cardinal :: (T -> U -> V) -> U -> T -> V
-Cardinal f x y := f y x
+Bluebird :: (T -> U) -> (S -> T) -> S -> U
+Bluebird g f x := g (f x)
 ```
-Declares and defines the symbols `Kestrel` and `Kite` to be functions that return the first and second argument respectively and defines `Cardinal` to be a function accepting three arguments, the first of which is a function, and applies that function to the two other arguments in reverse order.
+
+## Pair Types
+There are two kinds of pair types: dependent and non-dependent. The non-dependent pair type is a special case of the dependent pair type.
+
+### Construction
+An expression for a dependent pair type has the form `(<var> : <type1>, <type2>)` where:
+- `<var>` is a term symbol
+- `<type1>` is a valid type expression in the outer context
+- `<type2>` is a valid type expression in the outer context augmented by `<var> : <type1>`
+If `<var>` does not occur freely in the expression `<type2>` then we call `(<var> : <type1>, <type2>)` a non-dependent pair type. In this case, we may write `(<type1>, <type2>)`.
+
+The dependent pair type construction is right-associative, meaning that `(<var1> : <type1>, <var2> : <type2>, <type3>)` is equivalent to `(<var1> : <type1>, (<var2> : <type2>, <type3>))`.
+
+We may write `(<var1> : <type1>, <var2> : <type2>)` or `(<type1>, <var2> : <type2>)`. In this case, `<var2>` is ignored.
+
+### Introduction
+An expression for a dependent pair of type `(<var1> : <type1>, <type2>)` has the form `(<arg1>, <arg2>)` where:
+- `<arg1>` is a valid term expression of type `<type1>` in the outer context
+- `<arg2>` is a valid term expression of type `<type2>[<var1>:=<arg1>]` in the outer context
+The notation for dependent pairs is right-associative, meaning that `(<arg1>, <arg2>, <arg3>)` is equivalent to `(<arg1>, (<arg2>, <arg3>))`.
+
+### Elimination
+WIP
+
+### Reduction
+WIP
+
+### Miscellaneous
+`(<var> : <type1>, <type2>) <expr>` reduces to `<type2>[<var>:=<expr>]` where:
+- `<var>` is a term symbol
+- `<type1>` is a valid type expression in the outer context
+- `<type2>` is a valid type expression in the outer context augmented by `<var> : <type1>`
+- `<expr>` is a valid term expression of type `<type1>` in the outer context
+
+### Example
+```
+type S, T, U
+
+first :: (T, U) -> T
+first := p => match p : (T, U) {
+  (x, y) => x
+}
+
+second :: (T, U) -> U
+second := (x, y) : (T, U) => y
+
+third_and_first :: (S, T, U) -> (U, S)
+third_and_first (x, y, z) := (z, x)
+```
 
 ## Inductive Types
 WIP
@@ -73,5 +142,5 @@ WIP
 ## Universes
 WIP
 
-## Namespaces
+# Namespaces
 WIP
