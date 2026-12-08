@@ -33,25 +33,31 @@ There are two kinds of function types: dependent and non-dependent. The non-depe
 
 ### Construction
 An expression for a dependent function type has the form `(<var> : <type1>) -> <type2>` where:
+
 - `<var>` is a term symbol
 - `<type1>` is a valid type expression in the outer context
 - `<type2>` is a valid type expression in the outer context augmented by `<var> : <type1>`
+
 If `<var>` does not occur freely in the expression `<type2>` then we call `(<var> : <type1>) -> <type2>` a non-dependent function type. In this case, we may write `<type1> -> <type2>`.
 
 The parenthesis in `(<var> : <type1>) -> <type2>` are needed as `->` binds stronger than `:`. The operator `->` is right-associative, meaning that `<type1> -> <type2> -> <type3>` is equivalent to `<type1> -> (<type2> -> <type3>)`.
 
 ### Introduction
 An expression for a dependent function of type `(<var1> : <type1>) -> <type2>` has the form `<var2> : <type1> => <expr>` where:
+
 - `<var2>` is a term symbol
 - `<expr>` is a valid term expression of type `<type2>[<var1>:=<var2>]` in the outer context augmented by `<var2> : <type1>`
+
 `<var2> => <expr>` is equivalent to `<var2> : <type1> => <expr>`.
 
 The operator `=>` is right-associative, meaning that `<var1> : <type1> => <var2> : <type2> => <expr>` is equivalent to `<var1> : <type1> => (<var2> : <type2> => <expr>)`.
 
 ### Elimination
 An expression for function application has the form `<fun> <arg>` where:
+
 - `<fun>` is a term expression of type `(<var> : <type1>) -> <type2>`
 - `<arg>` is a term expression of type `<type1>`
+
 The type of `<fun> <arg>` is `<type2>[<var>:=<arg>]`.
 
 Function application is left-associative, meaning that `<fun> <arg1> <arg2>` is equivalent to `(<fun> <arg1>) <arg2>`.
@@ -89,9 +95,11 @@ There are two kinds of pair types: dependent and non-dependent. The non-dependen
 
 ### Construction
 An expression for a dependent pair type has the form `(<var> : <type1>, <type2>)` where:
+
 - `<var>` is a term symbol
 - `<type1>` is a valid type expression in the outer context
 - `<type2>` is a valid type expression in the outer context augmented by `<var> : <type1>`
+
 If `<var>` does not occur freely in the expression `<type2>` then we call `(<var> : <type1>, <type2>)` a non-dependent pair type. In this case, we may write `(<type1>, <type2>)`.
 
 The dependent pair type construction is right-associative, meaning that `(<var1> : <type1>, <var2> : <type2>, <type3>)` is equivalent to `(<var1> : <type1>, (<var2> : <type2>, <type3>))`.
@@ -100,8 +108,10 @@ We may write `(<var1> : <type1>, <var2> : <type2>)` or `(<type1>, <var2> : <type
 
 ### Introduction
 An expression for a dependent pair of type `(<var1> : <type1>, <type2>)` has the form `(<arg1>, <arg2>)` where:
+
 - `<arg1>` is a valid term expression of type `<type1>` in the outer context
 - `<arg2>` is a valid term expression of type `<type2>[<var1>:=<arg1>]` in the outer context
+
 The notation for dependent pairs is right-associative, meaning that `(<arg1>, <arg2>, <arg3>)` is equivalent to `(<arg1>, (<arg2>, <arg3>))`.
 
 ### Elimination
@@ -112,6 +122,7 @@ WIP
 
 ### Miscellaneous
 `(<var> : <type1>, <type2>) <expr>` reduces to `<type2>[<var>:=<expr>]` where:
+
 - `<var>` is a term symbol
 - `<type1>` is a valid type expression in the outer context
 - `<type2>` is a valid type expression in the outer context augmented by `<var> : <type1>`
